@@ -15,7 +15,11 @@ one `describe` line per attribute. docuconf then:
    deploys.
 
 > Status: v0.1, implementing [spec v1alpha1](https://github.com/docuconf/docuconf-go/blob/main/spec/SPEC.md).
-> Expect breaking changes until v1. Example app: [`examples/orders`](examples/orders).
+> Expect breaking changes until v1. Example apps:
+> - [`examples/orders`](examples/orders): a declared config class, its exported contract and generated docs;
+>   a key set rotation.
+> - [`examples/shop`](examples/shop): a hand-written contract in [contract-first mode](docs/reference.md#contract-first-mode),
+>   with roles, `requiredIf` and the `otel@1` fragment.
 
 1. [Install](#install)
 2. [Declare](#declare)
@@ -345,12 +349,17 @@ DOCUCONF_CONFORMANCE=../docuconf-go/conformance/cases.json DOCUCONF_REQUIRE_CONF
 ```
 
 No capability tags are skipped, and none may be: the runner keeps an allow-list of the tags this SDK supports
-(`int64`, `json-schema`, `key-set`, `deprecated`, `strict-parsing`, `files`, `profiles`, `overlays`), skips a
+(`int64`, `json-schema`, `key-set`, `deprecated`, `strict-parsing`, `files`, `profiles`, `overlays`,
+`required-if`, `roles`), skips a
 case with any other tag rather than run it, and fails when anything was skipped. Ruby's `Integer` holds every
 64-bit value, `json` values are validated against their JSON Schema, and contract-first mode reads key sets,
 deprecated inputs, file inputs (TOML through the `tomlrb` gem; PKCS#12 keystores through Ruby's OpenSSL),
-profiles and overlays, with the strict parsing rules. Each case runs with its files written under a fresh
-`DOCUCONF_FILE_ROOT`.
+profiles, overlays, `requiredIf` and roles, with the strict parsing rules. Each case runs with its files
+written under a fresh `DOCUCONF_FILE_ROOT`.
+
+The same spec also runs `conformance/cases.pending.json`, next to `cases.json`: cases for features not every SDK
+has yet, tagged with a transitional tag (`required-if`, `roles`). A pending case whose tags are all supported
+must pass; one with any other tag is skipped without failing, and a missing file skips the pending run.
 
 `spec/export_fixture_spec.rb` declares docuconf-go's shared export fixture (`conformance/export/fixture.yaml`)
 in [`spec/fixtures/export_fixture.rb`](spec/fixtures/export_fixture.rb), exports it and compares it with
